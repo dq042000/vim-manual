@@ -24,19 +24,34 @@
   --kbd-bg: #2a2e35; --kbd-line: #454b55; --hl: #5a4f10;
 }
 * { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
 body { margin: 0; background: var(--bg); color: var(--text);
   font: 15px/1.6 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 64px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px 64px; }
 header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
   padding: 12px 0; }
 header .wrap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-bottom: 0; }
 h1 { font-size: 20px; margin: 0; }
 #q { flex: 1; min-width: 200px; font: inherit; padding: 8px 12px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--card); color: var(--text); }
-nav { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; font-size: 13px; }
-nav a { color: var(--muted); text-decoration: none; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
-nav a:hover { color: var(--accent); border-color: var(--accent); }
-h2 { font-size: 18px; margin: 32px 0 12px; }
+/* 左側目錄 + 主內容 */
+.layout { max-width: 1280px; margin: 0 auto; padding: 0 16px 64px; display: grid;
+  grid-template-columns: 190px minmax(0, 1fr); gap: 32px; }
+#toc { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 64px); overflow-y: auto;
+  padding: 24px 0 16px; font-size: 14px; }
+#toc b { display: block; margin: 14px 0 4px; font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+#toc b:first-child { margin-top: 0; }
+#toc a { display: block; color: var(--text); text-decoration: none; padding: 3px 10px; border-radius: 6px; }
+#toc a:hover { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #toc { position: static; max-height: none; padding: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: 13px; }
+  #toc b { display: none; }
+  #toc a { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+}
+h2 { font-size: 20px; margin: 36px 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+.group:first-child h2 { margin-top: 24px; }
+.group h3#map { font-size: 16px; margin: 0 0 6px; }
 p.lead { color: var(--muted); margin: 4px 0 12px; }
 kbd { font: 13px/1 ui-monospace, "JetBrains Mono", Menlo, monospace; background: var(--kbd-bg);
   border: 1px solid var(--kbd-line); border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px;
@@ -44,7 +59,7 @@ kbd { font: 13px/1 ui-monospace, "JetBrains Mono", Menlo, monospace; background:
 code { font: 13px ui-monospace, Menlo, monospace; background: var(--kbd-bg); padding: 1px 4px; border-radius: 4px; }
 
 /* 畫面地圖 */
-.map { display: grid; grid-template-columns: 1fr 2.4fr 1.2fr; grid-template-rows: auto 1fr;
+.map { margin-bottom: 14px; display: grid; grid-template-columns: 1fr 2.4fr 1.2fr; grid-template-rows: auto 1fr;
   gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 .map .pane { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; }
 .map .pane b { display: block; font-size: 14px; margin-bottom: 6px; }
@@ -59,18 +74,21 @@ code { font: 13px ui-monospace, Menlo, monospace; background: var(--kbd-bg); pad
 }
 
 /* 情境卡片 */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+/* 兩欄瀑布流：卡片不會被拉成同高，短卡片下面不留空 */
+.cards { columns: 2 380px; column-gap: 14px; }
+.card { break-inside: avoid; margin-bottom: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .card h3 { margin: 0 0 8px; font-size: 16px; }
 .card table { width: 100%; border-collapse: collapse; }
 .card td { padding: 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
 .card td:first-child { width: 42%; padding-right: 10px; }
+.card td kbd { white-space: normal; overflow-wrap: anywhere; }
 .card tr:first-child td { border-top: 0; }
 .note { background: var(--warn-soft); color: var(--text); border-left: 3px solid var(--warn);
   padding: 8px 10px; border-radius: 6px; font-size: 13.5px; margin-top: 10px; }
 .note b { color: var(--warn); }
-.legend { margin-bottom: 14px; }
 .hidden { display: none !important; }
+/* 搜尋時先藏起固定說明（畫面地圖、符號對照），讓結果排在最前面 */
+.searching #map, .searching #map + .lead, .searching .map, .searching .legend { display: none; }
 mark { background: var(--hl); color: inherit; border-radius: 3px; }
 
 /* 全部快速鍵 */
@@ -92,17 +110,22 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
   <div class="wrap">
     <h1>我的 Neovim 手冊</h1>
     <input id="q" type="search" placeholder="搜尋：例如「檔案樹」「分頁」「sl」「Claude」…（按 / 聚焦）" autocomplete="off">
-    <nav>
-      <a href="#map">畫面地圖</a><a href="#jump">跳視窗</a><a href="#tree">檔案樹</a><a href="#buffer">上方檔名列</a>
-      <a href="#tab">標籤頁</a><a href="#split">分割</a><a href="#find">找檔案</a><a href="#code">程式碼</a>
-      <a href="#edit">編輯</a><a href="#block">每行加字</a><a href="#markdown">Markdown</a><a href="#git">Git</a><a href="#claude">Claude</a><a href="#test">測試偵錯</a><a href="#all">全部按鍵</a>
-    </nav>
   </div>
 </header>
 
-<div class="wrap">
+<div class="layout">
+<aside id="toc">
+  <b>入門</b><a href="#map">畫面地圖</a><a href="#help">救命鍵</a><a href="#legend">符號對照</a>
+  <b>視窗與檔案</b><a href="#jump">跳視窗</a><a href="#tree">檔案樹</a><a href="#buffer">上方檔名列</a><a href="#tab">標籤頁</a><a href="#split">分割</a>
+  <b>找東西與編輯</b><a href="#find">找檔案</a><a href="#edit">編輯</a><a href="#block">每行加字</a><a href="#markdown">Markdown</a>
+  <b>寫程式</b><a href="#code">程式碼</a><a href="#git">Git</a><a href="#claude">Claude</a><a href="#test">測試偵錯</a>
+  <b>查表</b><a href="#all">全部按鍵</a>
+</aside>
+<main>
 
-<h2 id="map">畫面地圖：先搞懂你在哪一格</h2>
+<section class="group" id="g-start">
+<h2>入門</h2>
+<h3 id="map">畫面地圖：先搞懂你在哪一格</h3>
 <p class="lead"><kbd>&lt;leader&gt;</kbd> 就是<b>空格鍵</b>。忘記時按空格停一下，下方會跳出所有可按的鍵（which-key）。</p>
 <div class="map">
   <div class="pane top"><b>最上方橫條 = 已開的檔案（buffer，不是標籤頁！）</b>
@@ -120,8 +143,49 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
     <div>跳回中間：<kbd>Ctrl+h</kbd></div>
     <div>變回 normal mode：連按兩下 <kbd>Esc</kbd></div></div>
 </div>
+<div class="cards">
 
-<h2>我想要⋯</h2>
+<section class="card" id="help" data-kw="忘記 說明 help which-key keymap 救命 查">
+  <h3>全忘光時的救命鍵</h3>
+  <table>
+    <tr><td><kbd>Space</kbd> 停一下</td><td>列出所有 <kbd>&lt;leader&gt;</kbd> 開頭的鍵</td></tr>
+    <tr><td><kbd>&lt;leader&gt;sk</kbd></td><td>搜尋所有快速鍵（打中文沒用，打英文如 window、tab）</td></tr>
+    <tr><td><kbd>&lt;leader&gt;?</kbd></td><td>只看目前這個視窗能用的鍵</td></tr>
+    <tr><td>檔案樹裡按 <kbd>?</kbd></td><td>檔案樹專用按鍵</td></tr>
+    <tr><td><kbd>Ctrl+w</kbd> 再按 <kbd>Space</kbd></td><td>視窗操作模式，下方會列出能按的鍵</td></tr>
+  </table>
+</section>
+
+<section class="card legend" id="legend">
+  <h3>看到 <kbd>&lt;M-j&gt;</kbd> 這種寫法時的對照表</h3>
+  <p class="lead">下面的表格已經直接寫成 <kbd>Alt+j</kbd> 了。
+    但你在 nvim 裡按 <kbd>&lt;leader&gt;sk</kbd>、或翻 <code>~/.config/nvim</code> 設定檔時，看到的還是這種原始寫法。</p>
+  <table>
+    <tr><td><kbd>&lt;M-j&gt;</kbd></td><td><b>Alt + j</b>。<code>M</code> 是 Meta 鍵，在 Linux／Windows 就是 <kbd>Alt</kbd></td></tr>
+    <tr><td><kbd>&lt;C-j&gt;</kbd></td><td><b>Ctrl + j</b>。大小寫不影響，<kbd>&lt;C-J&gt;</kbd> 一樣是按 <kbd>Ctrl</kbd>+<kbd>j</kbd>（不用加 Shift）</td></tr>
+    <tr><td><kbd>&lt;S-Tab&gt;</kbd></td><td><b>Shift + Tab</b>。<code>S</code> 是 Shift</td></tr>
+    <tr><td><kbd>&lt;leader&gt;</kbd></td><td><b>空格鍵</b>。按了停一下，下方會列出接著能按的鍵</td></tr>
+    <tr><td><kbd>Space</kbd></td><td>出現在中間時（例如 <kbd>&lt;leader&gt; Space</kbd>）是真的再按一次<b>空格鍵</b></td></tr>
+    <tr><td><kbd>&lt;CR&gt;</kbd></td><td><b>Enter</b>（carriage return）</td></tr>
+    <tr><td><kbd>&lt;BS&gt;</kbd></td><td><b>Backspace</b> 退格鍵</td></tr>
+    <tr><td><kbd>&lt;Esc&gt;</kbd> <kbd>&lt;Tab&gt;</kbd></td><td>就是鍵盤上的 <kbd>Esc</kbd>、<kbd>Tab</kbd></td></tr>
+    <tr><td><kbd>&lt;Up&gt;</kbd> <kbd>&lt;Down&gt;</kbd> <kbd>&lt;Left&gt;</kbd> <kbd>&lt;Right&gt;</kbd></td><td><b>方向鍵</b>上、下、左、右那四顆（表格裡寫成 <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>）</td></tr>
+    <tr><td><kbd>&lt;C-/&gt;</kbd></td><td><b>Ctrl + 斜線</b>（<code>/</code> 那顆）</td></tr>
+    <tr><td><kbd>&lt;lt&gt;</kbd></td><td><b><code>&lt;</code> 這個符號本身</b>，不是修飾鍵</td></tr>
+    <tr><td><kbd>&lt;C-W&gt;&lt;C-D&gt;</kbd></td><td><b>連按兩組</b>：先 <kbd>Ctrl</kbd>+<kbd>w</kbd> 放開，再 <kbd>Ctrl</kbd>+<kbd>d</kbd>（表格裡寫成 <kbd>Ctrl+w Ctrl+d</kbd>，<b>中間有空格就是分開按</b>）</td></tr>
+    <tr><td><kbd>&lt;Plug&gt;(…)</kbd></td><td>出現在<b>說明欄</b>時，代表那是外掛內部的名字，不是你要按的鍵</td></tr>
+  </table>
+  <div class="note"><b>Alt 按下去沒反應？</b>改成<b>先按一下 <kbd>Esc</kbd>、放開，再按那個字母</b>。
+    終端機把「Esc 之後接一個鍵」當成跟 Alt 同樣的意思。
+    Mac 要先到終端機設定把 <kbd>Option</kbd> 當成 Meta，否則 <kbd>Alt</kbd>+<kbd>j</kbd> 會打出奇怪符號。</div>
+  <div class="note"><b>兩個字母連著寫</b>（例如 <kbd>sl</kbd>、<kbd>te</kbd>、<kbd>gcc</kbd>）是<b>依序快速按</b>，不是一起按。</div>
+</section>
+
+</div>
+</section>
+
+<section class="group" id="g-window">
+<h2>視窗與檔案</h2>
 <div class="cards">
 
 <section class="card" id="jump" data-kw="視窗 左邊 右邊 中間 選單 側欄 移動 跳 panel window">
@@ -214,6 +278,13 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
   <div class="note"><b>注意：</b><kbd>Ctrl+b</kbd> 已改成滿版，往上翻頁請用 <kbd>Ctrl+u</kbd>。</div>
 </section>
 
+</div>
+</section>
+
+<section class="group" id="g-edit">
+<h2>找東西與編輯</h2>
+<div class="cards">
+
 <section class="card" id="find" data-kw="找 搜尋 檔案 內容 grep picker 開檔 最近 VSCode ctrl+p 路徑 :e 中文檔名 gf 補全 絕對路徑 複製路徑 expand 剪貼簿">
   <h3>找檔案、搜內容</h3>
   <table>
@@ -237,28 +308,6 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
   <div class="note"><b>右邊預覽區只能捲，游標跳不進去。</b><kbd>Shift+↓</kbd>／<kbd>Shift+↑</kbd> 捲一頁，
     <kbd>Alt+Shift+↓</kbd>／<kbd>Alt+Shift+↑</kbd> 捲一行，<kbd>F3</kbd> 開關自動換行。
     因為那塊是 fzf 這個程式自己畫的文字，不是獨立的 Neovim 視窗。</div>
-</section>
-
-<section class="card" id="code" data-kw="程式碼 定義 跳 參照 lsp 函式 錯誤 診斷 警告 trouble 紅色 改名 rename 回上一個位置">
-  <h3>程式碼：跳定義、看錯誤</h3>
-  <table>
-    <tr><td><kbd>gd</kbd></td><td>跳到定義</td></tr>
-    <tr><td><kbd>gr</kbd></td><td>列出誰用到它</td></tr>
-    <tr><td><kbd>gI</kbd> ／ <kbd>gy</kbd></td><td>跳到實作／型別定義</td></tr>
-    <tr><td><kbd>Ctrl+o</kbd> ／ <kbd>Ctrl+i</kbd></td><td><b>跳回剛剛的位置</b>／再跳回來</td></tr>
-    <tr><td><kbd>K</kbd></td><td>看說明文件（hover）</td></tr>
-    <tr><td><kbd>&lt;leader&gt;cr</kbd></td><td>重新命名（全專案一起改）</td></tr>
-    <tr><td><kbd>&lt;leader&gt;ca</kbd></td><td>code action（自動修正建議）</td></tr>
-    <tr><td><kbd>&lt;leader&gt;cf</kbd></td><td>格式化</td></tr>
-    <tr><td><kbd>]d</kbd> ／ <kbd>[d</kbd></td><td>下一個／上一個問題（錯誤或警告）</td></tr>
-    <tr><td><kbd>]e</kbd> ／ <kbd>[e</kbd></td><td>只跳錯誤</td></tr>
-    <tr><td><kbd>&lt;leader&gt;cd</kbd></td><td>顯示這行的錯誤訊息</td></tr>
-    <tr><td><kbd>&lt;leader&gt;xX</kbd></td><td>目前檔案的錯誤清單（Trouble，再按一次關）</td></tr>
-    <tr><td><kbd>&lt;leader&gt;xx</kbd></td><td>所有開著的檔案的錯誤清單（Trouble）</td></tr>
-    <tr><td><kbd>&lt;leader&gt;sd</kbd></td><td>用搜尋視窗列出錯誤，可打字篩選</td></tr>
-  </table>
-  <div class="note"><b>常用做法：</b>先 <kbd>]e</kbd> 跳到錯誤，再 <kbd>&lt;leader&gt;cd</kbd> 看訊息。</div>
-  <div class="note"><b>想複製錯誤訊息：</b>按 <kbd>&lt;leader&gt;cd</kbd> 開出小視窗後，再按一次 <kbd>&lt;leader&gt;cd</kbd>，游標就會跳進小視窗（按 <kbd>&lt;C-w&gt;w</kbd> 也可以），接著就能複製。</div>
 </section>
 
 <section class="card" id="edit" data-kw="編輯 註解 存檔 全選 移動行 複製 flash 跳躍 離開">
@@ -296,6 +345,35 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
   <div class="note">自動美化是 render-markdown.nvim 做的，游標移到哪一行，那一行就變回原始語法方便你編輯，移開又變回美化樣子。</div>
   <div class="note"><kbd>&lt;leader&gt;cp</kbd> 只在 <code>.md</code> 檔有效，所以下面「全部快速鍵」那張表查不到它。
     第一次按沒反應時，在 nvim 裡執行 <code>:Lazy build markdown-preview.nvim</code> 補裝。</div>
+</section>
+
+</div>
+</section>
+
+<section class="group" id="g-dev">
+<h2>寫程式</h2>
+<div class="cards">
+
+<section class="card" id="code" data-kw="程式碼 定義 跳 參照 lsp 函式 錯誤 診斷 警告 trouble 紅色 改名 rename 回上一個位置">
+  <h3>程式碼：跳定義、看錯誤</h3>
+  <table>
+    <tr><td><kbd>gd</kbd></td><td>跳到定義</td></tr>
+    <tr><td><kbd>gr</kbd></td><td>列出誰用到它</td></tr>
+    <tr><td><kbd>gI</kbd> ／ <kbd>gy</kbd></td><td>跳到實作／型別定義</td></tr>
+    <tr><td><kbd>Ctrl+o</kbd> ／ <kbd>Ctrl+i</kbd></td><td><b>跳回剛剛的位置</b>／再跳回來</td></tr>
+    <tr><td><kbd>K</kbd></td><td>看說明文件（hover）</td></tr>
+    <tr><td><kbd>&lt;leader&gt;cr</kbd></td><td>重新命名（全專案一起改）</td></tr>
+    <tr><td><kbd>&lt;leader&gt;ca</kbd></td><td>code action（自動修正建議）</td></tr>
+    <tr><td><kbd>&lt;leader&gt;cf</kbd></td><td>格式化</td></tr>
+    <tr><td><kbd>]d</kbd> ／ <kbd>[d</kbd></td><td>下一個／上一個問題（錯誤或警告）</td></tr>
+    <tr><td><kbd>]e</kbd> ／ <kbd>[e</kbd></td><td>只跳錯誤</td></tr>
+    <tr><td><kbd>&lt;leader&gt;cd</kbd></td><td>顯示這行的錯誤訊息</td></tr>
+    <tr><td><kbd>&lt;leader&gt;xX</kbd></td><td>目前檔案的錯誤清單（Trouble，再按一次關）</td></tr>
+    <tr><td><kbd>&lt;leader&gt;xx</kbd></td><td>所有開著的檔案的錯誤清單（Trouble）</td></tr>
+    <tr><td><kbd>&lt;leader&gt;sd</kbd></td><td>用搜尋視窗列出錯誤，可打字篩選</td></tr>
+  </table>
+  <div class="note"><b>常用做法：</b>先 <kbd>]e</kbd> 跳到錯誤，再 <kbd>&lt;leader&gt;cd</kbd> 看訊息。</div>
+  <div class="note"><b>想複製錯誤訊息：</b>按 <kbd>&lt;leader&gt;cd</kbd> 開出小視窗後，再按一次 <kbd>&lt;leader&gt;cd</kbd>，游標就會跳進小視窗（按 <kbd>&lt;C-w&gt;w</kbd> 也可以），接著就能複製。</div>
 </section>
 
 <section class="card" id="git" data-kw="git lazygit commit 歷史 log blame diff stash hunk 改動 區塊 stage 還原 reset gitlab github 瀏覽器 gitsigns 誰改的">
@@ -374,55 +452,24 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
   </table>
 </section>
 
-<section class="card" data-kw="忘記 說明 help which-key keymap 救命 查">
-  <h3>全忘光時的救命鍵</h3>
-  <table>
-    <tr><td><kbd>Space</kbd> 停一下</td><td>列出所有 <kbd>&lt;leader&gt;</kbd> 開頭的鍵</td></tr>
-    <tr><td><kbd>&lt;leader&gt;sk</kbd></td><td>搜尋所有快速鍵（打中文沒用，打英文如 window、tab）</td></tr>
-    <tr><td><kbd>&lt;leader&gt;?</kbd></td><td>只看目前這個視窗能用的鍵</td></tr>
-    <tr><td>檔案樹裡按 <kbd>?</kbd></td><td>檔案樹專用按鍵</td></tr>
-    <tr><td><kbd>Ctrl+w</kbd> 再按 <kbd>Space</kbd></td><td>視窗操作模式，下方會列出能按的鍵</td></tr>
-  </table>
+</div>
 </section>
 
-</div>
-
+<section class="group" id="g-all">
 <h2 id="all">全部快速鍵（從 nvim 自動匯出）</h2>
 <p class="lead">這張表由 <code>./update.sh</code> 產生，最後更新：<span id="updated">—</span>。
   按鍵欄已換成實際要按的寫法（<kbd>Alt+j</kbd> 而不是 <code>&lt;M-j&gt;</code>），說明欄已翻成中文；
   兩欄都可以把滑鼠移上去看原文，搜尋新舊寫法都找得到。
   檔案樹、LSP（如 <code>gd</code>）這類「只在某種視窗才有」的鍵不在這張表，請看上面的卡片。</p>
-<section class="card legend">
-  <h3>看到 <kbd>&lt;M-j&gt;</kbd> 這種寫法時的對照表</h3>
-  <p class="lead">下面的表格已經直接寫成 <kbd>Alt+j</kbd> 了。
-    但你在 nvim 裡按 <kbd>&lt;leader&gt;sk</kbd>、或翻 <code>~/.config/nvim</code> 設定檔時，看到的還是這種原始寫法。</p>
-  <table>
-    <tr><td><kbd>&lt;M-j&gt;</kbd></td><td><b>Alt + j</b>。<code>M</code> 是 Meta 鍵，在 Linux／Windows 就是 <kbd>Alt</kbd></td></tr>
-    <tr><td><kbd>&lt;C-j&gt;</kbd></td><td><b>Ctrl + j</b>。大小寫不影響，<kbd>&lt;C-J&gt;</kbd> 一樣是按 <kbd>Ctrl</kbd>+<kbd>j</kbd>（不用加 Shift）</td></tr>
-    <tr><td><kbd>&lt;S-Tab&gt;</kbd></td><td><b>Shift + Tab</b>。<code>S</code> 是 Shift</td></tr>
-    <tr><td><kbd>&lt;leader&gt;</kbd></td><td><b>空格鍵</b>。按了停一下，下方會列出接著能按的鍵</td></tr>
-    <tr><td><kbd>Space</kbd></td><td>出現在中間時（例如 <kbd>&lt;leader&gt; Space</kbd>）是真的再按一次<b>空格鍵</b></td></tr>
-    <tr><td><kbd>&lt;CR&gt;</kbd></td><td><b>Enter</b>（carriage return）</td></tr>
-    <tr><td><kbd>&lt;BS&gt;</kbd></td><td><b>Backspace</b> 退格鍵</td></tr>
-    <tr><td><kbd>&lt;Esc&gt;</kbd> <kbd>&lt;Tab&gt;</kbd></td><td>就是鍵盤上的 <kbd>Esc</kbd>、<kbd>Tab</kbd></td></tr>
-    <tr><td><kbd>&lt;Up&gt;</kbd> <kbd>&lt;Down&gt;</kbd> <kbd>&lt;Left&gt;</kbd> <kbd>&lt;Right&gt;</kbd></td><td><b>方向鍵</b>上、下、左、右那四顆（表格裡寫成 <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>）</td></tr>
-    <tr><td><kbd>&lt;C-/&gt;</kbd></td><td><b>Ctrl + 斜線</b>（<code>/</code> 那顆）</td></tr>
-    <tr><td><kbd>&lt;lt&gt;</kbd></td><td><b><code>&lt;</code> 這個符號本身</b>，不是修飾鍵</td></tr>
-    <tr><td><kbd>&lt;C-W&gt;&lt;C-D&gt;</kbd></td><td><b>連按兩組</b>：先 <kbd>Ctrl</kbd>+<kbd>w</kbd> 放開，再 <kbd>Ctrl</kbd>+<kbd>d</kbd>（表格裡寫成 <kbd>Ctrl+w Ctrl+d</kbd>，<b>中間有空格就是分開按</b>）</td></tr>
-    <tr><td><kbd>&lt;Plug&gt;(…)</kbd></td><td>出現在<b>說明欄</b>時，代表那是外掛內部的名字，不是你要按的鍵</td></tr>
-  </table>
-  <div class="note"><b>Alt 按下去沒反應？</b>改成<b>先按一下 <kbd>Esc</kbd>、放開，再按那個字母</b>。
-    終端機把「Esc 之後接一個鍵」當成跟 Alt 同樣的意思。
-    Mac 要先到終端機設定把 <kbd>Option</kbd> 當成 Meta，否則 <kbd>Alt</kbd>+<kbd>j</kbd> 會打出奇怪符號。</div>
-  <div class="note"><b>兩個字母連著寫</b>（例如 <kbd>sl</kbd>、<kbd>te</kbd>、<kbd>gcc</kbd>）是<b>依序快速按</b>，不是一起按。</div>
-</section>
 <div class="filters" id="modes"></div>
 <div id="count"></div>
 <table class="all">
   <thead><tr><th>按鍵</th><th>模式</th><th>說明</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
+</section>
 
+</main>
 </div>
 
 <script src="keymaps.js"></script>
@@ -476,6 +523,10 @@ function render() {
     const text = (card.textContent + " " + (card.dataset.kw || "")).toLowerCase();
     card.classList.toggle("hidden", q !== "" && !text.includes(q));
   });
+  document.body.classList.toggle("searching", q !== "");
+  // 整組卡片都被濾掉時，連分組標題一起藏起來
+  document.querySelectorAll(".group:not(#g-all)").forEach(g =>
+    g.classList.toggle("hidden", !g.querySelector(".card:not(.hidden):not(.legend)")));
 
   const rows = KEYS.filter(k => (mode === "all" || k.mode === mode) &&
     (q === "" || (nice(k.lhs) + " " + k.lhs + " " + k.desc + " " + (ZH[k.desc] || "")).toLowerCase().includes(q)));
